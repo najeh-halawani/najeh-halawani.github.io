@@ -3,14 +3,22 @@
 <script>
 // F-001 static PoC: the hidden frame that sends the request.
 // sendBeacon always sends a POST that the browser keeps alive even if this frame goes away.
-// The body is sent as text/plain, which needs no CORS preflight.
+// The body is sent as text/plain, which needs no CORS preflight. With ?baseline=<url>, a normal POST is sent
+// there first (frame still present), so the target receives one request with Origin and one without.
 (function () {
   const p = new URLSearchParams(location.search);
   const to = p.get('to') || '';
   const delay = parseInt(p.get('d') || '1500', 10) || 1500;
   const body = p.get('body') || '';
-  navigator.sendBeacon('stall?d=' + delay + '&to=' + encodeURIComponent(to),
-                       new Blob([body], { type: 'text/plain' }));
-  parent.postMessage('f001:fired', location.origin);
+  const baseline = p.get('baseline') || '';
+  const fire = () => {
+    navigator.sendBeacon('stall?d=' + delay + '&to=' + encodeURIComponent(to),
+                         new Blob([body], { type: 'text/plain' }));
+    parent.postMessage('f001:fired', location.origin);
+  };
+  if (!baseline) { fire(); return; }
+  // Baseline: the same POST sent directly (no redirect) while this frame still exists, for comparison.
+  fetch(baseline, { method: 'POST', mode: 'no-cors', body: body, headers: { 'Content-Type': 'text/plain' } })
+    .catch(() => {}).then(() => { parent.postMessage('f001:baseline-sent', location.origin); fire(); });
 })();
 </script>
