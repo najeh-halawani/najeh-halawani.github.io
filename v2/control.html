@@ -1,0 +1,10 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>F-001 PoC: control run</title>
+<script>
+// Old link kept working: the control run is now index.html with teardown=0.
+const q = new URLSearchParams(location.search);
+q.set('teardown', '0');
+location.replace('index.html?' + q.toString());
+</script>

