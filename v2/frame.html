@@ -7,6 +7,12 @@
 // there first (frame still present), so the target receives one request with Origin and one without.
 (function () {
   const p = new URLSearchParams(location.search);
+  const noReferrer = p.get('noreferrer') === '1';
+  if (noReferrer) {                       // opt-in: send neither Referer nor (where the spec allows) the real Origin
+    const m = document.createElement('meta');
+    m.name = 'referrer'; m.content = 'no-referrer';
+    document.head.prepend(m);
+  }
   const to = p.get('to') || '';
   const delay = parseInt(p.get('d') || '1500', 10) || 1500;
   const body = p.get('body') || '';
@@ -18,7 +24,8 @@
   };
   if (!baseline) { fire(); return; }
   // Baseline: the same POST sent directly (no redirect) while this frame still exists, for comparison.
-  fetch(baseline, { method: 'POST', mode: 'no-cors', body: body, headers: { 'Content-Type': 'text/plain' } })
+  fetch(baseline, { method: 'POST', mode: 'no-cors', body: body, headers: { 'Content-Type': 'text/plain' },
+                    referrerPolicy: noReferrer ? 'no-referrer' : '' })
     .catch(() => {}).then(() => { parent.postMessage('f001:baseline-sent', location.origin); fire(); });
 })();
 </script>

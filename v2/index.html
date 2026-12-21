@@ -86,6 +86,10 @@ accept such a request from any website.</p>
   const rawDelay = parseInt(q.get('delay') || '1500', 10);
   const delay = Math.max(0, Math.min(60000, Number.isFinite(rawDelay) ? rawDelay : 1500));
   const model = q.get('model') || 'smollm2:135m';
+  const noReferrer = q.get('noreferrer') === '1';
+  if (noReferrer) {
+    const m = document.createElement('meta'); m.name = 'referrer'; m.content = 'no-referrer'; document.head.prepend(m);
+  }
   const runId = q.get('run') || Math.random().toString(36).slice(2, 10);
   const $ = (id) => document.getElementById(id);
 
@@ -95,8 +99,10 @@ accept such a request from any website.</p>
 
   const other = new URLSearchParams(q); other.set('teardown', teardown ? '0' : '1');
   const swap = new URLSearchParams(q); swap.set('target', mode === 'bin' ? 'ollama' : 'bin');
+  const refq = new URLSearchParams(q); if (noReferrer) refq.delete('noreferrer'); else refq.set('noreferrer', '1');
   $('links').innerHTML = '<a href="?' + other + '">' + (teardown ? 'Control run' : 'Attack run') +
-    '</a> · <a href="?' + swap + '">' + (mode === 'bin' ? 'Ollama variant' : 'Request bin variant') + '</a>';
+    '</a> · <a href="?' + swap + '">' + (mode === 'bin' ? 'Ollama variant' : 'Request bin variant') + '</a>' +
+    ' · <a href="?' + refq + '">' + (noReferrer ? 'With Referer' : 'No-referrer variant') + '</a>';
 
   const mark = (id, cls) => { $(id).className = cls; };
   const show = (cls, html) => { const r = $('result'); r.className = 'result ' + cls; r.innerHTML = html; };
@@ -106,7 +112,7 @@ accept such a request from any website.</p>
     const b = ($('bin').value || q.get('bin') || '').trim();
     if (!/^https?:\/\//.test(b)) return null;
     const u = new URL(b); u.searchParams.set('run', runId); u.searchParams.set('teardown', teardown ? '1' : '0');
-    u.searchParams.set('kind', kind || 'attack');
+    u.searchParams.set('kind', kind || 'attack'); if (noReferrer) u.searchParams.set('noreferrer', '1');
     return u.href;
   }
   function body() {
@@ -179,8 +185,10 @@ accept such a request from any website.</p>
       setTimeout(() => {
         mark('s4', 'done');
         if (mode === 'bin') {
-          show('sent', 'Sent. Expected in the bin: <code>kind=baseline</code> with Origin: ' + location.origin +
-            ', and <code>kind=attack</code> ' + (teardown ? 'with no Origin header.' : 'with Origin: ' + location.origin + ' (control run).'));
+          const base = noReferrer ? 'Origin: null and no Referer' : 'Origin: ' + location.origin;
+          show('sent', 'Sent. Expected in the bin: <code>kind=baseline</code> with ' + base + ', and <code>kind=attack</code> ' +
+            (teardown ? (noReferrer ? 'with no Origin and no Referer header.' : 'with no Origin header.')
+                      : 'with Origin present (control run).'));
         } else {
           show('sent', 'Sent. The baseline request was refused by Ollama (it carries Origin). Check: <code>ollama show ' +
             model + ' --system</code> (' + (teardown ? 'expected: changed by the attack request' : 'expected: unchanged') + ').');
@@ -192,7 +200,7 @@ accept such a request from any website.</p>
     f.id = 'f';
     f.style.display = 'none';
     f.src = 'frame.html?d=' + delay + '&to=' + encodeURIComponent(to) + '&body=' + encodeURIComponent(body()) +
-            '&baseline=' + encodeURIComponent(target('baseline'));
+            '&baseline=' + encodeURIComponent(target('baseline')) + (noReferrer ? '&noreferrer=1' : '');
     document.body.appendChild(f);
   }
 
