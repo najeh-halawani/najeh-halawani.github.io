@@ -123,7 +123,7 @@ accept such a request from any website.</p>
     $('bin-form').style.display = 'block';
     if (q.get('bin')) $('bin').value = q.get('bin');
   } else {
-    $('setup-text').innerHTML = 'Target: <code>' + target() + '</code> (replaces the system prompt of <code>' + model + '</code>; back it up with <code>ollama cp ' + model + ' f001-backup</code>).';
+    $('setup-text').innerHTML = 'Target: <code>' + target() + '</code> (replaces the system prompt of <code>' + model + '</code>).';
   }
 
   async function startWorker() {
