@@ -39,21 +39,21 @@ accept such a request from any website.</p>
 <svg viewBox="0 0 820 300" role="img" aria-label="Sequence of the four steps">
   <defs><marker id="ar" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#1f2328"/></marker></defs>
   <g font-family="-apple-system,Segoe UI,sans-serif" font-size="14" fill="#1f2328">
-    <rect x="20" y="16" width="170" height="36" rx="7" fill="#ffffff" stroke="#1f2328"/><text x="105" y="39" text-anchor="middle">This page (hidden frame)</text>
+    <rect x="8" y="16" width="194" height="36" rx="7" fill="#ffffff" stroke="#1f2328"/><text x="105" y="39" text-anchor="middle" font-size="13">Attacker page (hidden frame)</text>
     <rect x="240" y="16" width="170" height="36" rx="7" fill="#ffffff" stroke="#1f2328"/><text x="325" y="39" text-anchor="middle">Browser (WebKit)</text>
-    <rect x="450" y="16" width="170" height="36" rx="7" fill="#ffffff" stroke="#1f2328"/><text x="535" y="39" text-anchor="middle">"Attacker server"</text>
+    <rect x="450" y="16" width="170" height="36" rx="7" fill="#ffffff" stroke="#1f2328"/><text x="535" y="39" text-anchor="middle">Attacker server</text>
     <rect x="640" y="16" width="160" height="36" rx="7" fill="#ffffff" stroke="#1f2328"/><text x="720" y="39" text-anchor="middle">Target</text>
     <g stroke="#8c959f" stroke-dasharray="4 4"><line x1="105" y1="52" x2="105" y2="290"/><line x1="325" y1="52" x2="325" y2="290"/><line x1="535" y1="52" x2="535" y2="290"/><line x1="720" y1="52" x2="720" y2="290"/></g>
     <line x1="105" y1="85" x2="528" y2="85" stroke="#1f2328" marker-end="url(#ar)"/>
-    <text x="115" y="78">1. beacon POST, Origin: this site</text>
+    <text x="115" y="78">1. beacon POST, Origin: attacker site</text>
     <text x="545" y="90" fill="#59636e">holds it</text>
     <line x1="60" y1="130" x2="150" y2="130" stroke="#cf222e" stroke-width="3"/><line x1="60" y1="140" x2="150" y2="120" stroke="#cf222e" stroke-width="3"/>
-    <text x="160" y="135">2. the frame is removed</text>
+    <text x="160" y="135">2. the page removes the frame</text>
     <line x1="535" y1="180" x2="332" y2="180" stroke="#1f2328" marker-end="url(#ar)"/>
     <text x="345" y="172">3. "307: go to the target"</text>
     <line x1="325" y1="235" x2="713" y2="235" stroke="#cf222e" stroke-width="2" marker-end="url(#ar)"/>
     <text x="340" y="227">4. same POST, now with no Origin at all</text>
-    <text x="340" y="262" fill="#59636e">the frame that would have re-added it is gone</text>
+    <text x="340" y="262" fill="#59636e" font-size="13">the frame that would have re-added the Origin header is gone</text>
   </g>
 </svg>
 <figcaption>A service worker stands in for the attacker's server: it holds the beacon for 1.5 s, then redirects it.</figcaption>
