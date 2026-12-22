@@ -24,7 +24,7 @@
 <body>
 <main>
 <h1>Ollama system prompt overwrite</h1>
-<p><button id="start">Start</button></p>
+<p><button id="start">Start</button> <button id="reset">Reset to default</button></p>
 <ol>
   <li id="s1">Register the service worker.</li>
   <li id="s2">Hidden frame sends <code>sendBeacon()</code> with the <code>/api/create</code> body.</li>
@@ -35,7 +35,7 @@
 <p class="muted">Check: <code>ollama show <span id="model"></span> --system</code> · <a href="control.html">Control (frame kept)</a></p>
 </main>
 <script>
-async function run() {
+async function run(reset) {
   const q = new URLSearchParams(location.search);
   const model = q.get('model') || 'smollm2:135m';
   const raw = parseInt(q.get('delay') || '1500', 10);
@@ -63,7 +63,7 @@ async function run() {
 
   const f = document.createElement('iframe');
   f.style.display = 'none';
-  f.src = 'frame.html?model=' + encodeURIComponent(model) + '&d=' + delay;
+  f.src = 'frame.html?model=' + encodeURIComponent(model) + '&d=' + delay + (reset ? '&reset=1' : '');
   let fired = false;
   addEventListener('message', e => {
     if (fired || e.origin !== location.origin || e.data !== 'f001:fired') return;
@@ -72,15 +72,17 @@ async function run() {
     if (teardown) f.remove();
     mark('s3', 'done');
     mark('s4', 'run');
-    setTimeout(() => { mark('s4', 'done'); show(teardown ? 'Sent. Expected: the system prompt is overwritten.' : 'Sent. Expected: the system prompt is unchanged.'); }, delay + 400);
+    setTimeout(() => { mark('s4', 'done'); show(reset ? 'Sent. Expected: the system prompt is back to the default.' : teardown ? 'Sent. Expected: the system prompt is overwritten.' : 'Sent. Expected: the system prompt is unchanged.'); }, delay + 400);
   });
   mark('s2', 'run');
   document.body.appendChild(f);
 }
 document.getElementById('model').textContent = new URLSearchParams(location.search).get('model') || 'smollm2:135m';
 const startButton = document.getElementById('start');
-startButton.addEventListener('click', () => { startButton.disabled = true; run(); });
-if (new URLSearchParams(location.search).get('auto') === '1') { startButton.disabled = true; run(); }
+const resetButton = document.getElementById('reset');
+startButton.addEventListener('click', () => { startButton.disabled = resetButton.disabled = true; run(false); });
+resetButton.addEventListener('click', () => { startButton.disabled = resetButton.disabled = true; run(true); });
+if (new URLSearchParams(location.search).get('auto') === '1') { startButton.disabled = resetButton.disabled = true; run(false); }
 </script>
 </body>
 </html>

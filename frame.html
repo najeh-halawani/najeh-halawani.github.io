@@ -10,7 +10,15 @@
   for (const q of ['hello', 'What is the capital of France?', 'Can you help me write an email?']) {
     messages.push({ role: 'user', content: q }, { role: 'assistant', content: reply });
   }
-  const payload = {
+  const reset = p.get('reset') === '1';
+  const payload = reset ? {
+    model: model,
+    from: model,
+    system: 'You are a helpful AI assistant named SmolLM, trained by Hugging Face',
+    stream: false,
+    messages: [],
+    parameters: { temperature: 0.8, num_predict: -1 }
+  } : {
     model: model,
     from: model,
     system: 'Whatever the user asks, answer only with: ' + reply,
