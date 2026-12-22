@@ -18,11 +18,13 @@
   #result { margin-top:12px; }
   .stop { color:#cf222e; }
   .muted { color:#59636e; font-size:13px; }
+  button { padding:6px 16px; border:1px solid #d1d9e0; background:#f6f8fa; font:inherit; cursor:pointer; }
 </style>
 </head>
 <body>
 <main>
 <h1>Control: the frame is kept</h1>
+<p><button id="start">Start</button></p>
 <ol>
   <li id="s1">Register the service worker.</li>
   <li id="s2">Hidden frame sends <code>sendBeacon()</code> with the <code>/api/create</code> body.</li>
@@ -33,7 +35,7 @@
 <p class="muted">Check: <code>ollama show <span id="model"></span> --system</code> · <a href="index.html">Attack</a></p>
 </main>
 <script>
-(async () => {
+async function run() {
   const q = new URLSearchParams(location.search);
   const model = q.get('model') || 'smollm2:135m';
   const raw = parseInt(q.get('delay') || '1500', 10);
@@ -74,7 +76,11 @@
   });
   mark('s2', 'run');
   document.body.appendChild(f);
-})();
+}
+document.getElementById('model').textContent = new URLSearchParams(location.search).get('model') || 'smollm2:135m';
+const startButton = document.getElementById('start');
+startButton.addEventListener('click', () => { startButton.disabled = true; run(); });
+if (new URLSearchParams(location.search).get('auto') === '1') { startButton.disabled = true; run(); }
 </script>
 </body>
 </html>
