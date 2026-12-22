@@ -5,6 +5,8 @@
 // sendBeacon always sends a POST that the browser keeps alive even if this frame goes away.
 // The body is sent as text/plain, which needs no CORS preflight. With ?baseline=<url>, a normal POST is sent
 // there first (frame still present), so the target receives one request with Origin and one without.
+// An additional fetch(..., {keepalive:true}) GET is now fired alongside every POST, in both the baseline
+// and the experiment, for comparison.
 (function () {
   const p = new URLSearchParams(location.search);
   const noReferrer = p.get('noreferrer') === '1';
@@ -17,15 +19,30 @@
   const delay = parseInt(p.get('d') || '1500', 10) || 1500;
   const body = p.get('body') || '';
   const baseline = p.get('baseline') || '';
+  const refPolicy = noReferrer ? 'no-referrer' : '';
+
+  // Additional GET, fired alongside every POST below (baseline or experiment).
+  const sendGet = (url, label) => {
+    const u = url + (url.includes('?') ? '&' : '?') + 'body=' + encodeURIComponent(body);
+    return fetch(u, { method: 'GET', keepalive: true, mode: 'no-cors', referrerPolicy: refPolicy })
+      .catch(() => {})
+      .then(() => parent.postMessage('f001:get-sent:' + label, location.origin));
+  };
+
   const fire = () => {
     navigator.sendBeacon('stall?d=' + delay + '&to=' + encodeURIComponent(to),
                          new Blob([body], { type: 'text/plain' }));
+    sendGet('stall?d=' + delay + '&to=' + encodeURIComponent(to), 'experiment');
     parent.postMessage('f001:fired', location.origin);
   };
+
   if (!baseline) { fire(); return; }
-  // Baseline: the same POST sent directly (no redirect) while this frame still exists, for comparison.
-  fetch(baseline, { method: 'POST', mode: 'no-cors', body: body, headers: { 'Content-Type': 'text/plain' },
-                    referrerPolicy: noReferrer ? 'no-referrer' : '' })
-    .catch(() => {}).then(() => { parent.postMessage('f001:baseline-sent', location.origin); fire(); });
+  // Baseline: the same POST sent directly (no redirect) while this frame still exists, for comparison,
+  // plus the additional GET.
+  Promise.all([
+    fetch(baseline, { method: 'POST', mode: 'no-cors', body: body, headers: { 'Content-Type': 'text/plain' },
+                      referrerPolicy: refPolicy }).catch(() => {}),
+    sendGet(baseline, 'baseline')
+  ]).then(() => { parent.postMessage('f001:baseline-sent', location.origin); fire(); });
 })();
 </script>
